@@ -1,7 +1,7 @@
 /*
  * Copyright (C) Igor Sysoev
  * Copyright (C) Nginx, Inc.
- * Copyright (C)  西门吹雪 
+ * Copyright (C)  西门吹雪
  * zhibu1991@gmail.com
  */
 
@@ -212,19 +212,14 @@ static ngx_int_t ngx_http_limit_req_handler(ngx_http_request_t *r) {
 #else
 	cookies = r->headers_in.cookies.elts;
 #endif
-	char msg[1024];
-	const char *fmt_cookies = "%.*s";
-	u_char md5_buf[16], md5_buf2[32];
+	u_char md5_buf[16], md5_buf2[33];
 	const char *fmt_base = "%.*s";
 	 (void)	snprintf(Host, sizeof(Host), fmt_base,
 					r->connection->addr_text.len, r->connection->addr_text.data);
 
-	if (cookies != NULL && !c->err && c != NULL) {
-		(void) snprintf((char *) msg, sizeof(msg), fmt_cookies,
-				cookies->value.len, cookies->value.data);
-
+	if (cookies != NULL && c != NULL && !c->err) {
 		ngx_md5_init(&md5);
-		ngx_md5_update(&md5, msg, cookies->value.len);
+		ngx_md5_update(&md5, cookies->value.data, cookies->value.len);
 		ngx_md5_final(md5_buf, &md5);
 		int i;
 		for (i = 0; i < 16; i++) {
